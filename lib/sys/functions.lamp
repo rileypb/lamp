@@ -361,7 +361,8 @@ native function string bright_white(string value)
 # fixed value (so golden tests are deterministic). A game wanting cross-playthrough
 # variety calls `randomize()` at startup to seed from entropy, or `seed_random(n)`
 # to seed reproducibly from an integer. The seed is captured in saves, so a seeded
-# game still restores consistently.
+# game still restores consistently. A build compiled with --fixed-seed makes
+# randomize() keep the fixed default seed.
 native function void seed_random(int n)
 native function void randomize()
 

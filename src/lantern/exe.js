@@ -7,7 +7,7 @@ const path = require("path");
 
 const inputArg = process.argv[2];
 if (!inputArg) {
-    console.error("Usage: lantern-exe <input.lamp> [--release] [--locale <tag>] [--encode-strings]");
+    console.error("Usage: lantern-exe <input.lamp> [--release] [--fixed-seed] [--locale <tag>] [--encode-strings]");
     process.exit(1);
 }
 

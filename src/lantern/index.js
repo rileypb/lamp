@@ -25,11 +25,15 @@ function runCompilation() {
     const args = process.argv.slice(2);
     const encodeStrings = args.includes("--encode-strings");
     const releaseBuild = args.includes("--release");
+    // `--fixed-seed` keeps the runtime's default RNG seed even when the game calls
+    // randomize(), so a game seeded afresh each play replays the same. Independent of
+    // --release: a debug build may randomize, and a release build may be fixed.
+    const fixedSeedBuild = args.includes("--fixed-seed");
     const { localeFlag, metaFlag, positionals } = parseArgs(args);
     const [inputFileArg, outputFileArg] = positionals;
 
     if (!inputFileArg) {
-        console.error("Usage: lantern <input.lamp> [output.js] [--locale <tag>] [--encode-strings] [--meta <path>]");
+        console.error("Usage: lantern <input.lamp> [output.js] [--locale <tag>] [--encode-strings] [--release] [--fixed-seed] [--meta <path>]");
         process.exit(1);
     }
 
@@ -148,7 +152,8 @@ function runCompilation() {
     // it into saves and refuses to restore a save from a different build. See
     // devdocs/state.md → Save versioning.
     const buildId = computeBuildId(includedFiles, nativeJsContents);
-    const outputJs = `lamplighter.setBuildId(${JSON.stringify(buildId)});\n${emittedJs}`;
+    const fixedSeedJs = fixedSeedBuild ? "lamplighter.setFixedSeed(true);\n" : "";
+    const outputJs = `lamplighter.setBuildId(${JSON.stringify(buildId)});\n${fixedSeedJs}${emittedJs}`;
 
     fs.mkdirSync(path.dirname(outputFile), { recursive: true });
     fs.writeFileSync(outputFile, outputJs, "utf8");

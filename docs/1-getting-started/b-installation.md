@@ -72,6 +72,8 @@ The common Lantern flags (they also pass through `lantern-exe`):
 
 - `--release` — produce a release build, excluding debug verbs and tooling.
   The default is a debug build.
+- `--fixed-seed` — keep the fixed default random seed even if the game calls
+  `randomize()`, so every run is the same. Independent of `--release`.
 - `--locale <tag>` — select the language pack (default `en-US`). A
   `locale "…"` declaration in the source is used if the flag is absent.
 - `--encode-strings` — obfuscate string literals in the output, so players

@@ -88,7 +88,9 @@ Two things to keep tests deterministic:
 
 - Don't call `randomize()` in code paths tests exercise — that's the
   opt-in to *non*-reproducible randomness. (`seed_random(n)` is fine and
-  useful for testing specific variations.)
+  useful for testing specific variations.) Or build with `--fixed-seed`,
+  which makes `randomize()` keep the fixed default seed, so a game that
+  randomizes at startup still replays the same.
 - Remember `[one of]`/`[at random]` draws come from the seeded stream, so
   they reproduce — different-looking output between runs means something
   else changed.

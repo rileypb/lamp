@@ -21,12 +21,13 @@ const SHELL_ASSETS = ["index.html", "shell.css", "shell.js", "sw.js"];
 // Compile the game to a body-only module via the standard Lantern CLI rather than
 // reimplementing its prescan/parse pipeline. The output references `lamplighter`,
 // `require`, and `console` as free globals.
-function compileGame(inputFile, buildDir, { encodeStrings = false, release = false } = {}) {
+function compileGame(inputFile, buildDir, { encodeStrings = false, release = false, fixedSeed = false } = {}) {
     const generatedPath = path.join(buildDir, `${path.basename(inputFile, ".lamp")}.generated.js`);
     const metaPath = path.join(buildDir, `${path.basename(inputFile, ".lamp")}.meta.json`);
     const args = [LANTERN_CLI, inputFile, generatedPath, "--meta", metaPath];
     if (encodeStrings) args.push("--encode-strings");
     if (release) args.push("--release");
+    if (fixedSeed) args.push("--fixed-seed");
     execFileSync("node", args, { stdio: "inherit" });
     return { generatedPath, metaPath };
 }
@@ -133,7 +134,7 @@ function buildWeb(inputFile, outDir, options = {}) {
     }
 }
 
-function buildWebInto(buildDir, inputFile, outDir, { encodeStrings = false, minify = true, release = true, ejectShell = false } = {}) {
+function buildWebInto(buildDir, inputFile, outDir, { encodeStrings = false, minify = true, release = true, fixedSeed = false, ejectShell = false } = {}) {
     const absInput = path.resolve(inputFile);
     const absOut = path.resolve(outDir);
     fs.mkdirSync(absOut, { recursive: true });
@@ -142,7 +143,7 @@ function buildWebInto(buildDir, inputFile, outDir, { encodeStrings = false, mini
     if (ejectShell) ejectShellInto(shellDir);
     const hasShellDir = fs.existsSync(shellDir) && fs.statSync(shellDir).isDirectory();
 
-    const { generatedPath, metaPath } = compileGame(absInput, buildDir, { encodeStrings, release });
+    const { generatedPath, metaPath } = compileGame(absInput, buildDir, { encodeStrings, release, fixedSeed });
     const generatedCode = fs.readFileSync(generatedPath, "utf8");
 
     const entryPath = path.join(buildDir, `${path.basename(absInput, ".lamp")}.worker-entry.js`);

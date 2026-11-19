@@ -3623,10 +3623,20 @@ function pick(xs, mode, siteId) {
 // cross-playthrough variety. Both update the saved `rng` provider state, so a
 // game that seeds at startup still restores consistently. Golden tests call
 // neither, so they keep the deterministic default seed.
+//
+// A build compiled with `--fixed-seed` (Lantern, Lighthouse) turns randomizeRng
+// into a no-op through setFixedSeed, so a game that randomizes at startup keeps
+// the deterministic default seed and its transcripts replay. seedRandom is
+// unaffected: an explicit seed is always honored.
+let fixedSeed = false;
+function setFixedSeed(on) {
+    fixedSeed = Boolean(on);
+}
 function seedRandom(n) {
     rngState = (Number(n) | 0) || DEFAULT_RNG_SEED;
 }
 function randomizeRng() {
+    if (fixedSeed) return;
     rngState = (Date.now() ^ Math.floor(Math.random() * 0x100000000)) | 0;
 }
 
@@ -4013,6 +4023,7 @@ module.exports = {
     pick,
     seedRandom,
     randomizeRng,
+    setFixedSeed,
     randomInt,
     divide,
     intDivide,

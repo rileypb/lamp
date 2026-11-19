@@ -22,6 +22,9 @@ and your test scripts are excluded, so a shipped bundle can't be cheated
 past its puzzles. Options:
 
 - `--debug` — keep the debug tooling (for testing the shell).
+- `--fixed-seed` — keep the fixed default random seed even if the game calls
+  `randomize()`, so every play of the bundle is the same. Independent of
+  `--debug`.
 - `--encode-strings` — obfuscate prose and names in `game.worker.js`, so
   view-source doesn't spoil the game. Casual-proof, not cryptography.
 - `--no-minify` — readable output for debugging.

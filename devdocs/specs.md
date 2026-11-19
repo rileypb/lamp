@@ -477,7 +477,10 @@ Built-in primitive types:
     modes (`MODE` optional, default no-repeat random); it returns one element. RNG
     control: **`seed_random(n)`** reseeds reproducibly, **`randomize()`** seeds from
     entropy for cross-playthrough variety (the default seed is fixed, so output is
-    deterministic until a game opts in). **`random(n) → int`** draws a uniform integer
+    deterministic until a game opts in). A build compiled with **`--fixed-seed`**
+    (Lantern, `lantern-exe`, Lighthouse) makes `randomize()` a no-op, so a game that
+    randomizes at startup keeps the default seed and replays; `seed_random(n)` is still
+    honored. It is independent of `--release`/`--debug`. **`random(n) → int`** draws a uniform integer
     in `[0, n)` from the same seeded, save-captured stream (so a draw reproduces across
     restore); `n < 1` yields `0`. It is the general randomness primitive — build dice and
     the like in Lamp on top of it. **`shuffle(list)`** shuffles a list into a uniformly
