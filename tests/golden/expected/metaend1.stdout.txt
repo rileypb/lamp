@@ -11,5 +11,7 @@ The world ends.
 
 Please type RESTART, RESTORE, or QUIT.
 > mark
+Please type RESTART, RESTORE, or QUIT.
 > xyzzy
+Please type RESTART, RESTORE, or QUIT.
 > q

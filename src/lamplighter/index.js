@@ -1905,8 +1905,8 @@ function runCommand(line, actor, metaOnly = false) {
         print(unknownReferenceRenderer(unbound));
         return false;
     }
-    // A meta-only prompt swallows parser failures: unrecognized input silently re-prompts,
-    // matching the traditional restricted end-of-story screen.
+    // A meta-only prompt swallows parser failures: unrecognized input prints nothing and
+    // returns false, and advent's end-of-story loop repeats its quit prompt on false.
     if (metaOnly) return false;
     // X, COMMAND — the addressing form (devdocs/conversation.md): a leading noun phrase that
     // resolves to a single visible person, a comma, and a remainder. Runs only after the
