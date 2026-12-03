@@ -1,0 +1,31 @@
+# A reply to the missing-noun question (src/lamplighter replyIsNewCommand; devdocs/missing_noun.md).
+# A reply that is a command of its own runs as one: LOOK, I, a bare direction, a full TAKE APPLE.
+# A reply that names something in scope is the answer, even when its word is also a verb (DROP, the
+# drop of water). Any other reply is spliced on as before (APPLE; XYZZY gets "You can't see any such
+# thing."). After GO, a direction is the answer.
+
+lib advent
+
+game ParserReply:
+	start hall
+
+room hall:
+	description "A hall."
+
+room study:
+	description "A study."
+
+bidi connects hall north study
+
+item apple:
+	edible
+	understand "apple"
+	description "An apple."
+
+item water_drop:
+	understand "drop/water"
+	printed_name "drop of water"
+	description "A drop of water."
+
+contains hall apple
+contains hall water_drop

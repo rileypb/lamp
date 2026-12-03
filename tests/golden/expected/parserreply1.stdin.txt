@@ -1,0 +1,16 @@
+take
+look
+take
+i
+eat
+take apple
+take
+drop
+take
+xyzzy
+take
+north
+go
+south
+quit
+y

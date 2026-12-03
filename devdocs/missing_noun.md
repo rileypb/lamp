@@ -125,7 +125,8 @@ prose (`devdocs/messages.md`).
 Add a `pendingNoun` state analogous to `pendingDisambiguation`
 (`src/lamplighter/index.js`): after printing the question, park the resolved
 action-so-far, the empty `field`, and the remaining slots; **spend no turn**.
-On the next line, treat the input as that slot's span and re-enter resolution.
+On the next line, treat the input as that slot's span and re-enter resolution,
+unless the line is a command of its own (Resolved decisions, below).
 This reuses, verbatim, three behaviors the disambiguation path already has:
 
 - **Chaining into disambiguation.** `take` → "What do you want to take?" →
@@ -207,8 +208,9 @@ All resolved 2026-07-11 — the `pendingNoun` answer path is, deliberately, the
 disambiguation path:
 
 - **Multi-word / adjective answers → act exactly like disambiguation.** The
-  answer (`red brick`) re-enters `resolveCandidates`/token-bag resolution, never
-  treated as a fresh command — the same handler the disambiguation reply uses.
+  answer (`red brick`) re-enters `resolveCandidates`/token-bag resolution — the
+  same handler the disambiguation reply uses — unless it is a command of its own
+  (below).
 - **"it" / pronoun answers → reuse it.** `take` → `it` binds through the existing
   pronoun-antecedent path (`noteAntecedent`), same as any resolved direct object.
 - **Wrong-type answer → fail.** `give lamp to` → `lamp` (a thing, not the person
@@ -222,3 +224,13 @@ disambiguation path:
 - **Direction interrogative → confirmed.** `direction` is a non-`physical` slot
   type (like `subject`), distinguishable at match time, so "Which way" is
   selectable from the slot type alongside who/what.
+- **A reply that is a command of its own runs as one** (2026-12-02; it was first
+  always taken as the answer, so `take` → `look` gave "You can't see any such
+  thing."). `replyIsNewCommand` decides: the reply starts with a verb word (the
+  first literal of some grammar line), or matches a grammar line with no literal
+  at all and its slots resolve (`[way]`: `north`); **and** it doesn't name
+  something the missing slot could take, in scope. So `take` → `look` looks,
+  `take` → `north` goes north, `eat` → `take apple` takes the apple, while
+  `take` → `drop` takes a drop of water that is in view. Inform lets the verb win
+  outright; Lamp lets an in-scope noun win. A primitive slot (text, number)
+  takes any reply as its answer. Golden test `parserreply1`.

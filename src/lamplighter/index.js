@@ -872,6 +872,31 @@ function uniquePartialCompletion(tokens) {
     return found.size === 1 ? [...found.values()][0] : null;
 }
 
+// Whether a reply to the missing-noun question ("What do you want to take?") is a new command
+// rather than its answer (devdocs/missing_noun.md). It is when it starts with a verb word (the first
+// literal of some grammar line) or matches a grammar line with no literal at all, such as a bare
+// direction, and doesn't name something in scope of the missing slot's type: so TAKE then LOOK
+// looks, while TAKE then LIGHT takes the light when one is in view, and TAKE then NORTH goes north. A primitive slot (SAY's text)
+// takes any reply as its answer.
+function replyIsNewCommand(tokens, slotType, actor) {
+    if (slotType && PRIMITIVE_SLOT_TYPES.has(slotType)) return false;
+    const leadsAsCommand = grammarRegistry.some((entry) => {
+        const first = entry.parts[0];
+        if (!first) return false;
+        if (first.kind === "literal") return first.text === tokens[0];
+        if (entry.parts.some((part) => part.kind === "literal")) return false;
+        const matched = matchGrammar(entry.parts, tokens);
+        if (!matched) return false;
+        const fields = (typeRegistry.get(entry.actionName) || {}).fields || {};
+        const scope = scopeOf(actor).filter((x) => scopeAllows(actor, x));
+        return Object.entries(matched).every(([field, span]) =>
+            resolveCandidates(span, resolvePool(fields[field], scope), fields[field], actor).length > 0);
+    });
+    if (!leadsAsCommand) return false;
+    const scope = scopeOf(actor).filter((x) => scopeAllows(actor, x));
+    return resolveCandidates(tokens, resolvePool(slotType, scope), slotType, actor).length === 0;
+}
+
 // The interrogative for a missing slot's type: a person → "who", a direction → "which_way",
 // anything else → "what". The locale's nounMissing renderer turns this into prose.
 function missingNounKind(slotType) {
@@ -1798,12 +1823,15 @@ function runCommand(line, actor, metaOnly = false) {
     }
 
     if (pendingNoun) {
-        const { commandSoFar } = pendingNoun;
+        const { commandSoFar, slotType } = pendingNoun;
         pendingNoun = null;
         // Splice the answer onto the command that prompted and re-parse the whole thing: the answer
         // fills the missing final slot, and re-running resolves everything fresh — chaining into
-        // disambiguation, ALL/multi, and the AGAIN target, with no special case.
-        return runCommand(commandSoFar + " " + String(line).trim(), actor, metaOnly);
+        // disambiguation, ALL/multi, and the AGAIN target, with no special case. A reply that is a
+        // command of its own (TAKE, then LOOK) runs as one instead, falling through to the grammar.
+        if (!replyIsNewCommand(tokens, slotType, actor)) {
+            return runCommand(commandSoFar + " " + String(line).trim(), actor, metaOnly);
+        }
     }
 
     // AGAIN / G — replay the last in-world command. Handled above the grammar because it
@@ -1956,7 +1984,7 @@ function runCommand(line, actor, metaOnly = false) {
         const completion = uniquePartialCompletion(tokens);
         if (completion) {
             print(nounMissingRenderer(missingNounKind(completion.slotType), lastCommand));
-            pendingNoun = { commandSoFar: lastCommand };
+            pendingNoun = { commandSoFar: lastCommand, slotType: completion.slotType };
             return false;
         }
     }

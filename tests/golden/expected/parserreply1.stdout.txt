@@ -1,0 +1,53 @@
+hall
+A hall.
+
+You see an apple and a drop of water here.
+
+> take
+What do you want to take?
+
+> look
+hall
+A hall.
+
+You see an apple and a drop of water here.
+
+> take
+What do you want to take?
+
+> i
+You are carrying nothing.
+
+> eat
+What do you want to eat?
+
+> take apple
+Taken.
+
+> take
+What do you want to take?
+
+> drop
+Taken.
+
+> take
+What do you want to take?
+
+> xyzzy
+You can't see any such thing.
+
+> take
+What do you want to take?
+
+> north
+study
+A study.
+
+> go
+Which way do you want to go?
+
+> south
+hall
+A hall.
+
+> quit
